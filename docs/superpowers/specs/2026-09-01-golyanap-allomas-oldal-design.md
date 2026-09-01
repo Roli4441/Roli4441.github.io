@@ -53,10 +53,11 @@ Tiszta statikus, nincs szerver, nincs build lépés.
 /config.json                     – MINDEN tartalom
 /check.js                        – checkAnswer(step, given) tiszta függvény
 /check.test.js                   – node tesztek, nulla függőség
+/coords.js                       – parseCoords(str): DMS / decimális / Google Maps URL -> {lat,lng}
+/coords.test.js                  – node tesztek
 /.nojekyll
-/vendor/leaflet.js /vendor/leaflet.css – csak az admin minitérképhez
-/dok-kepviselo-admin/index.html  – DÖK admin oldal (titkos URL, nincs jelszó)
-/dok-kepviselo-admin/admin.js
+/vendor/qrcode.min.js            – QR-generálás az admin oldalon (offline)
+/dok-kepviselo-admin/index.html  – DÖK admin oldal (titkos URL, nincs jelszó), minden inline
 ```
 
 ### Routing
@@ -157,13 +158,16 @@ Tesztesetek (`check.test.js`, `node check.test.js`):
 
 Titkos URL, nincs jelszó. Egy oldal, szekciókkal:
 
-1. **Áttekintő tábla:** minden útvonal minden lépése olvashatóan – kérdés, helyes
+1. **Form szerkesztő:** útvonalanként/lépésenként űrlapmezők (típus, cím, szöveg/
+   kérdés/opciók/helyes válasz checkboxokkal, reveal). Állomás hozzáadása/törlése.
+   Map-lépésnél: koordináta-beolvasó mező (`coords.js` – DMS `47°27'45.4"N ...`,
+   decimális, vagy Google Maps URL) + OSM `<iframe>` előnézet + Google Maps teszt-link.
+   Minden módosítás azonnal frissíti a nyers JSON-t, az áttekintőt és a QR-lapot.
+   „Letöltés config.js" → a fájlt a GitHub webes felületén commitolja a user.
+2. **Áttekintő tábla:** minden útvonal minden lépése olvashatóan – kérdés, helyes
    válasz, koordináta, reveal. A kísérők ebből segítenek elakadt csapatnak.
-2. **QR-lap:** nyomtatható rács, minden `(csapat, állomás)` QR + felirat.
-3. **JSON szerkesztő:** szövegdoboz a `config.json` tartalmával, élő validálás,
-   „Letöltés" gomb. A koordinátákhoz map-lépésenként: beillesztő mező (sima
-   koordináta vagy Google Maps link parse-olása) + Leaflet minitérkép kattintható/
-   húzható markerrel. A letöltött fájlt a GitHub webes felületén commitolja a user.
+3. **QR-lap:** nyomtatható rács, minden `(csapat, állomás)` QR + felirat.
+4. **Nyers JSON:** szövegdoboz + „Beolvasás a szerkesztőbe" (haladó / mentés).
 
 ## Deploy
 

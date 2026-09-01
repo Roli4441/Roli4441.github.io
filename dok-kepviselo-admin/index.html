@@ -8,49 +8,51 @@
   <style>
     * { box-sizing: border-box; }
     body {
-      margin: 0; padding: 20px;
+      margin: 0 auto; padding: 20px; max-width: 900px;
       font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       color: #22201c; background: #f4f1ea;
-      max-width: 900px; margin: 0 auto;
     }
     h1 { font-size: 22px; }
     h2 { font-size: 18px; margin-top: 34px; border-bottom: 2px solid #d8d0c0; padding-bottom: 4px; }
+    h3 { margin: 18px 0 8px; }
     section { margin-bottom: 20px; }
     table { border-collapse: collapse; width: 100%; font-size: 13px; }
     th, td { border: 1px solid #d8d0c0; padding: 6px 8px; text-align: left; vertical-align: top; }
     th { background: #ece5d7; }
     code { background: #ece5d7; padding: 1px 4px; border-radius: 4px; }
-    textarea {
-      width: 100%; min-height: 320px; font-family: ui-monospace, Menlo, Consolas, monospace;
-      font-size: 12px; padding: 10px; border: 1px solid #c9c0ae; border-radius: 8px;
-    }
-    input[type=text] {
+    textarea, input[type=text], select {
       width: 100%; padding: 9px 10px; font-size: 14px;
-      border: 1px solid #c9c0ae; border-radius: 8px;
+      border: 1px solid #c9c0ae; border-radius: 8px; background: #fff; color: inherit;
+      font-family: inherit;
     }
+    textarea { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+    #json { min-height: 300px; font-size: 12px; }
+    label.fld { display: block; margin: 8px 0 2px; font-weight: 600; font-size: 13px; }
     button {
       padding: 9px 16px; font-size: 14px; font-weight: 650; cursor: pointer;
       border: 0; border-radius: 8px; background: #7a1f2b; color: #fff;
     }
     button.sec { background: #fff; color: #7a1f2b; border: 1px solid #7a1f2b; }
+    button.tiny { padding: 4px 10px; font-size: 13px; }
     .msg { margin-left: 10px; font-weight: 650; }
     .msg.ok { color: #24671c; }
     .msg.bad { color: #a11; }
+    .route { border: 1px solid #d8d0c0; border-radius: 10px; padding: 14px; margin-bottom: 16px; background: #faf7f0; }
+    .step { border: 1px solid #ddd4c2; border-radius: 8px; padding: 12px; margin: 10px 0; background: #fff; }
+    .step-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .row2 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .opts-check label { display: flex; gap: 8px; align-items: center; font-weight: 400; margin: 3px 0; }
+    .opts-check input { width: auto; }
+    .mapmini { width: 100%; height: 200px; border: 1px solid #c9c0ae; border-radius: 6px; margin-top: 8px; }
+    .muted { color: #6b655c; }
     .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
-    .qr-card {
-      border: 1px solid #d8d0c0; border-radius: 8px; padding: 10px; text-align: center;
-      background: #fff; break-inside: avoid;
-    }
+    .qr-card { border: 1px solid #d8d0c0; border-radius: 8px; padding: 10px; text-align: center; background: #fff; break-inside: avoid; }
     .qr-card img { width: 100%; max-width: 150px; height: auto; image-rendering: pixelated; }
     .qr-card .cap { font-weight: 700; margin-top: 6px; font-size: 13px; }
     .qr-card .url { font-size: 10px; color: #777; word-break: break-all; }
-    .coordrow { border: 1px solid #d8d0c0; border-radius: 8px; padding: 12px; margin-bottom: 12px; background: #fff; }
-    .coordrow iframe { width: 100%; height: 220px; border: 1px solid #c9c0ae; border-radius: 6px; margin-top: 8px; }
-    .row2 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .muted { color: #6b655c; }
     @media print {
       body { background: #fff; max-width: none; }
-      h1, section#overview, section#coords, section#editor, .noprint { display: none; }
+      h1, section#editor, section#overview, section#raw, .noprint { display: none; }
       h2 { border: 0; }
       .qr-grid { grid-template-columns: repeat(3, 1fr); }
     }
@@ -62,121 +64,61 @@
 
   <div class="row2 noprint">
     <label>Alap-URL a QR-kódokhoz:
-      <input type="text" id="baseUrl" value="https://roli4441.me" style="width:auto; min-width:260px;">
+      <input type="text" id="baseUrl" value="https://roli4441.me" style="width:auto; min-width:240px;">
     </label>
     <button class="sec" onclick="window.print()">QR-lap nyomtatása</button>
   </div>
 
+  <section id="editor">
+    <h2>Szerkesztő</h2>
+    <p class="muted">A módosítások azonnal frissítik a lenti nyers JSON-t, az áttekintőt és a QR-lapot.
+      Ha kész, görgess le és <strong>„Letöltés config.js”</strong>, majd töltsd fel a repóba.</p>
+    <div class="row2">
+      <button onclick="downloadConfig()">Letöltés config.js</button>
+      <span id="saveMsg" class="msg"></span>
+    </div>
+    <div id="editorBody"></div>
+  </section>
+
   <section id="overview">
-    <h2>Áttekintő – útvonalak és megoldások</h2>
+    <h2>Áttekintő – megoldások (kísérőknek)</h2>
     <div id="overviewBody"></div>
   </section>
 
   <section id="qr">
     <h2>QR-lap (nyomtatható)</h2>
-    <p class="muted noprint">Minden csapat minden állomásához egy kód. Vágd szét, és tedd ki a helyszínre. Mindkét osztály ugyanezeket használja.</p>
+    <p class="muted noprint">Minden csapat minden állomásához egy kód. Vágd szét, tedd ki a helyszínre. Mindkét osztály ugyanezeket használja.</p>
     <div id="qrBody"></div>
   </section>
 
-  <section id="coords">
-    <h2>Koordináták (map-állomások)</h2>
-    <p class="muted">Google Maps-ben nyomd hosszan a rejtekhelyet → alul megjelenik a koordináta → másold ide. Vagy illeszd be a Google Maps linket. A „Beolvasás” frissíti a lenti JSON-t is.</p>
-    <div id="coordsBody"></div>
-  </section>
-
-  <section id="editor">
-    <h2>Tartalom (config.js)</h2>
-    <p class="muted">Szerkeszd a JSON-t, majd „Letöltés”. A letöltött <code>config.js</code>-t töltsd fel a repóba (GitHub: config.js → Edit → beilleszted a tartalmat → Commit).</p>
+  <section id="raw">
+    <h2>Nyers JSON (haladó / mentés)</h2>
+    <p class="muted">Csak ha kézzel akarsz belenyúlni. „Beolvasás” után a szerkesztő is frissül.</p>
     <div class="row2">
-      <button class="sec" onclick="validateJSON()">Ellenőrzés</button>
-      <button onclick="downloadConfig()">Letöltés config.js</button>
-      <span id="editorMsg" class="msg"></span>
+      <button class="sec" onclick="readRaw()">Beolvasás a szerkesztőbe</button>
+      <span id="rawMsg" class="msg"></span>
     </div>
     <p></p>
     <textarea id="json" spellcheck="false"></textarea>
   </section>
 
   <script src="../vendor/qrcode.min.js"></script>
+  <script src="../coords.js"></script>
   <script src="../config.js"></script>
   <script>
   'use strict';
+  var parseCoords = window.GNCoords.parseCoords;
   var DATA = JSON.parse(JSON.stringify(window.GN_CONFIG));
+  var TYPES = [['text', 'Szöveg'], ['single', 'Feleletválasztós (1 jó)'], ['multi', 'Checkbox (több jó)'], ['map', 'Térkép-koordináta']];
 
   function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>]/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c];
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
     });
   }
-  function base() {
-    return document.getElementById('baseUrl').value.trim().replace(/\/+$/, '');
-  }
-  function stepUrl(routeId, i) { return base() + '/#/' + routeId + '/' + i; }
-
-  function answerText(step) {
-    if (step.type === 'single' || step.type === 'multi') {
-      return (step.correct || []).map(function (i) { return (step.options || [])[i]; }).join(', ');
-    }
-    if (step.type === 'map') {
-      return step.map ? (step.map.lat + ', ' + step.map.lng) : '–';
-    }
-    return '(nincs kapu)';
-  }
-
-  function renderOverview() {
-    var rows = '';
-    DATA.routes.forEach(function (r) {
-      r.steps.forEach(function (s, i) {
-        rows += '<tr>' +
-          '<td>' + esc(r.name) + '</td>' +
-          '<td>' + (i + 1) + '. ' + esc(s.title || '') + '</td>' +
-          '<td>' + esc(s.type) + '</td>' +
-          '<td>' + esc(s.question || s.body || '') + '</td>' +
-          '<td>' + esc(answerText(s)) + '</td>' +
-          '<td>' + esc(s.reveal || '') + '</td>' +
-          '</tr>';
-      });
-    });
-    document.getElementById('overviewBody').innerHTML =
-      '<table><thead><tr><th>Csapat</th><th>Állomás</th><th>Típus</th>' +
-      '<th>Feladat</th><th>Helyes válasz</th><th>Következő nyom</th></tr></thead>' +
-      '<tbody>' + rows + '</tbody></table>';
-  }
-
-  function renderQR() {
-    var html = '';
-    DATA.routes.forEach(function (r) {
-      html += '<h3>' + esc(r.name) + '</h3><div class="qr-grid">';
-      r.steps.forEach(function (s, i) {
-        var url = stepUrl(r.id, i);
-        var qr = qrcode(0, 'M');
-        qr.addData(url);
-        qr.make();
-        html += '<div class="qr-card">' +
-          qr.createImgTag(5, 8) +
-          '<div class="cap">' + esc(r.name) + '<br>' + (i + 1) + '. ' + esc(s.title || '') + '</div>' +
-          '<div class="url">' + esc(url) + '</div>' +
-          '</div>';
-      });
-      html += '</div>';
-    });
-    document.getElementById('qrBody').innerHTML = html;
-  }
-
-  function parseCoords(s) {
-    s = String(s || '').trim();
-    var pats = [
-      /!3d(-?\d{1,3}\.\d+)!4d(-?\d{1,3}\.\d+)/,
-      /[?&](?:q|query)=(-?\d{1,3}\.\d+),\s*(-?\d{1,3}\.\d+)/,
-      /@(-?\d{1,3}\.\d+),(-?\d{1,3}\.\d+)/,
-      /(-?\d{1,3}\.\d+)[ ,]+(-?\d{1,3}\.\d+)/
-    ];
-    for (var k = 0; k < pats.length; k++) {
-      var m = s.match(pats[k]);
-      if (m) return { lat: parseFloat(m[1]), lng: parseFloat(m[2]) };
-    }
-    return null;
-  }
-
+  function base() { return document.getElementById('baseUrl').value.trim().replace(/\/+$/, ''); }
+  function stepUrl(id, i) { return base() + '/#/' + id + '/' + i; }
+  /* ---------- map embed ---------- */
   function osmEmbed(lat, lng) {
     var d = 0.0025;
     return 'https://www.openstreetmap.org/export/embed.html?bbox=' +
@@ -184,106 +126,207 @@
       '&layer=mapnik&marker=' + lat + ',' + lng;
   }
 
-  function renderCoords() {
-    var host = document.getElementById('coordsBody');
-    host.innerHTML = '';
-    DATA.routes.forEach(function (r, ri) {
-      r.steps.forEach(function (s, si) {
-        if (s.type !== 'map') return;
-        var lat = s.map ? s.map.lat : 0, lng = s.map ? s.map.lng : 0;
-        var div = document.createElement('div');
-        div.className = 'coordrow';
-        div.innerHTML =
-          '<strong>' + esc(r.name) + ' – ' + esc(s.title || '') + '</strong><br>' +
-          '<span class="muted">Jelenlegi: </span><code>' + lat + ', ' + lng + '</code> ' +
-          '<a href="https://www.google.com/maps/search/?api=1&query=' + lat + ',' + lng + '" target="_blank" rel="noopener">teszt ↗</a>' +
-          '<div class="row2" style="margin-top:8px;">' +
-          '<input type="text" placeholder="47.1234, 19.5678  vagy  Google Maps link">' +
-          '<button class="sec">Beolvasás</button>' +
-          '<span class="msg"></span></div>' +
-          '<iframe loading="lazy" src="' + osmEmbed(lat, lng) + '"></iframe>';
-        var input = div.querySelector('input');
-        var btn = div.querySelector('button');
-        var msg = div.querySelector('.msg');
-        btn.addEventListener('click', function () {
-          var c = parseCoords(input.value);
-          if (!c) {
-            msg.textContent = 'Nem találtam koordinátát (rövidített goo.gl linket nem tud – nyisd meg és másold a teljeset).';
-            msg.className = 'msg bad';
-            return;
-          }
-          if (!syncFromTextarea()) return;
-          DATA.routes[ri].steps[si].map = DATA.routes[ri].steps[si].map || {};
-          DATA.routes[ri].steps[si].map.lat = c.lat;
-          DATA.routes[ri].steps[si].map.lng = c.lng;
-          writeTextarea();
-          renderAll();
-        });
-        host.appendChild(div);
+  /* ---------- form editor ---------- */
+  function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
+  function fld(labelText, control) {
+    var wrap = el('div');
+    var l = el('label', 'fld', labelText);
+    wrap.appendChild(l); wrap.appendChild(control);
+    return wrap;
+  }
+  function textInput(val, on) {
+    var i = document.createElement('input'); i.type = 'text'; i.value = val == null ? '' : val;
+    i.addEventListener('input', function () { on(i.value); });
+    return i;
+  }
+  function textArea(val, on, rows) {
+    var t = document.createElement('textarea'); t.rows = rows || 3; t.value = val == null ? '' : val;
+    t.addEventListener('input', function () { on(t.value); });
+    return t;
+  }
+
+  function renderEditor() {
+    var host = document.getElementById('editorBody');
+    host.textContent = '';
+    DATA.routes.forEach(function (route, ri) {
+      var rd = el('div', 'route');
+      rd.appendChild(el('h3', null, route.name || route.id));
+      rd.appendChild(fld('Csapat neve', textInput(route.name, function (v) { route.name = v; touched(); renderLight(); })));
+      rd.appendChild(fld('Csapat id (a QR-linkben: /#/' + esc(route.id) + '/0) – ne változtasd, ha már kinyomtattad', textInput(route.id, function (v) { route.id = v.trim(); touched(); renderLight(); })));
+
+      route.steps.forEach(function (step, si) {
+        rd.appendChild(renderStep(route, ri, step, si));
       });
+
+      var add = el('button', 'sec tiny', '+ állomás hozzáadása');
+      add.style.marginTop = '8px';
+      add.addEventListener('click', function () {
+        route.steps.push({ type: 'text', title: 'Új állomás', body: '', reveal: '' });
+        touched(); renderAll();
+      });
+      rd.appendChild(add);
+      host.appendChild(rd);
     });
   }
 
-  function writeTextarea() {
-    document.getElementById('json').value = JSON.stringify(DATA, null, 2);
-  }
-  function syncFromTextarea() {
-    try {
-      var parsed = JSON.parse(document.getElementById('json').value);
-      DATA = parsed;
-      return true;
-    } catch (e) {
-      var m = document.getElementById('editorMsg');
-      m.textContent = 'A JSON hibás: ' + e.message;
-      m.className = 'msg bad';
-      return false;
+  function renderStep(route, ri, step, si) {
+    var sd = el('div', 'step');
+    var head = el('div', 'step-head');
+    head.appendChild(el('strong', null, (si + 1) + '. állomás'));
+    if (route.steps.length > 1) {
+      var del = el('button', 'sec tiny', '✕ törlés');
+      del.addEventListener('click', function () { route.steps.splice(si, 1); touched(); renderAll(); });
+      head.appendChild(del);
     }
-  }
-  function validateJSON() {
-    var m = document.getElementById('editorMsg');
-    if (!syncFromTextarea()) return;
-    if (!Array.isArray(DATA.routes)) {
-      m.textContent = 'Hiányzik a "routes" tömb.'; m.className = 'msg bad'; return;
+    sd.appendChild(head);
+
+    var typeSel = document.createElement('select');
+    TYPES.forEach(function (t) {
+      var o = document.createElement('option'); o.value = t[0]; o.textContent = t[1];
+      if (t[0] === step.type) o.selected = true;
+      typeSel.appendChild(o);
+    });
+    typeSel.addEventListener('change', function () { step.type = typeSel.value; touched(); renderAll(); });
+    sd.appendChild(fld('Típus', typeSel));
+
+    sd.appendChild(fld('Cím (állomás neve)', textInput(step.title, function (v) { step.title = v; touched(); renderLight(); })));
+
+    if (step.type === 'text' || step.type === 'map') {
+      sd.appendChild(fld('Szöveg (új bekezdés: Enter)', textArea(step.body, function (v) { step.body = v; touched(); renderLight(); }, 4)));
     }
-    var problems = [];
+
+    if (step.type === 'map') {
+      step.map = step.map || { lat: 47, lng: 19, text: '' };
+      var cur = el('div', 'muted', 'Koordináta: ' + step.map.lat + ', ' + step.map.lng);
+      sd.appendChild(cur);
+      var paste = document.createElement('input'); paste.type = 'text';
+      paste.placeholder = "47°27'45.4\"N 18°57'46.3\"E   vagy   47.4626, 18.9628   vagy Google Maps link";
+      var pbtn = el('button', 'sec tiny', 'Beolvasás');
+      var pmsg = el('span', 'msg');
+      pbtn.addEventListener('click', function () {
+        var c = parseCoords(paste.value);
+        if (!c) { pmsg.textContent = 'Nem ismertem fel koordinátát.'; pmsg.className = 'msg bad'; return; }
+        step.map.lat = c.lat; step.map.lng = c.lng;
+        pmsg.textContent = 'OK: ' + c.lat + ', ' + c.lng; pmsg.className = 'msg ok';
+        touched(); renderAll();
+      });
+      var prow = el('div', 'row2'); prow.appendChild(paste); prow.appendChild(pbtn); prow.appendChild(pmsg);
+      sd.appendChild(fld('Koordináta beolvasása', prow));
+      sd.appendChild(fld('Mit/hol keressenek a helyszínen (map.text)', textInput(step.map.text, function (v) { step.map.text = v; touched(); renderLight(); })));
+      var mif = document.createElement('iframe'); mif.className = 'mapmini'; mif.loading = 'lazy';
+      mif.src = osmEmbed(step.map.lat, step.map.lng);
+      sd.appendChild(mif);
+      var test = document.createElement('a');
+      test.href = 'https://www.google.com/maps/search/?api=1&query=' + step.map.lat + ',' + step.map.lng;
+      test.target = '_blank'; test.rel = 'noopener'; test.textContent = 'teszt: megnyitás Google Maps-ben ↗';
+      var tw = el('div'); tw.style.marginTop = '6px'; tw.appendChild(test);
+      sd.appendChild(tw);
+    }
+
+    if (step.type === 'single' || step.type === 'multi') {
+      step.options = step.options || [];
+      step.correct = step.correct || [];
+      sd.appendChild(fld('Kérdés', textArea(step.question, function (v) { step.question = v; touched(); renderLight(); }, 2)));
+      sd.appendChild(fld('Válaszlehetőségek (soronként egy)', textArea(step.options.join('\n'), function (v) {
+        step.options = v.split('\n').map(function (x) { return x.trim(); }).filter(function (x) { return x.length; });
+        step.correct = step.correct.filter(function (i) { return i < step.options.length; });
+        touched(); renderLight();
+      }, 4)));
+      var box = el('div', 'opts-check');
+      box.appendChild(el('label', 'fld', 'Helyes válasz' + (step.type === 'multi' ? '(ok)' : '')));
+      step.options.forEach(function (opt, i) {
+        var lab = el('label');
+        var cb = document.createElement('input');
+        cb.type = step.type === 'multi' ? 'checkbox' : 'radio';
+        cb.name = 'correct_' + route.id + '_' + si;
+        cb.checked = step.correct.indexOf(i) !== -1;
+        cb.addEventListener('change', function () {
+          if (step.type === 'multi') {
+            var set = new Set(step.correct);
+            if (cb.checked) set.add(i); else set.delete(i);
+            step.correct = Array.from(set).sort(function (a, b) { return a - b; });
+          } else {
+            step.correct = cb.checked ? [i] : [];
+          }
+          touched(); renderLight();
+        });
+        lab.appendChild(cb); lab.appendChild(el('span', null, opt));
+        box.appendChild(lab);
+      });
+      sd.appendChild(box);
+    }
+
+    sd.appendChild(fld('Következő nyom (helyes megoldás után jelenik meg)', textArea(step.reveal, function (v) { step.reveal = v; touched(); renderLight(); }, 3)));
+    return sd;
+  }
+
+  /* ---------- overview + QR ---------- */
+  function answerText(step) {
+    if (step.type === 'single' || step.type === 'multi')
+      return (step.correct || []).map(function (i) { return (step.options || [])[i]; }).join(', ');
+    if (step.type === 'map') return step.map ? (step.map.lat + ', ' + step.map.lng) : '–';
+    return '(nincs kapu)';
+  }
+  function renderOverview() {
+    var rows = '';
     DATA.routes.forEach(function (r) {
-      if (!r.id || !r.name) problems.push('útvonal id/name hiányzik');
       (r.steps || []).forEach(function (s, i) {
-        var tag = (r.name || r.id) + ' / ' + (i + 1) + '.';
-        if (!s.type || !s.reveal) problems.push(tag + ' type vagy reveal hiányzik');
-        if ((s.type === 'single' || s.type === 'multi') && (!s.options || !s.correct))
-          problems.push(tag + ' kvíz: options/correct hiányzik');
-        if (s.type === 'map' && !s.map) problems.push(tag + ' map: koordináta hiányzik');
+        rows += '<tr><td>' + esc(r.name) + '</td><td>' + (i + 1) + '. ' + esc(s.title || '') + '</td>' +
+          '<td>' + esc(s.type) + '</td><td>' + esc(s.question || s.body || '') + '</td>' +
+          '<td>' + esc(answerText(s)) + '</td><td>' + esc(s.reveal || '') + '</td></tr>';
       });
     });
-    if (problems.length) {
-      m.textContent = 'Gond: ' + problems.join(' · '); m.className = 'msg bad'; return;
-    }
-    m.textContent = 'Rendben (' + DATA.routes.length + ' útvonal). Frissítettem az áttekintőt és a QR-lapot.';
-    m.className = 'msg ok';
-    renderAll();
+    document.getElementById('overviewBody').innerHTML =
+      '<table><thead><tr><th>Csapat</th><th>Állomás</th><th>Típus</th><th>Feladat</th><th>Helyes válasz</th><th>Következő nyom</th></tr></thead><tbody>' + rows + '</tbody></table>';
   }
+  function renderQR() {
+    var html = '';
+    DATA.routes.forEach(function (r) {
+      html += '<h3>' + esc(r.name) + '</h3><div class="qr-grid">';
+      (r.steps || []).forEach(function (s, i) {
+        var url = stepUrl(r.id, i);
+        var qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+        html += '<div class="qr-card">' + qr.createImgTag(5, 8) +
+          '<div class="cap">' + esc(r.name) + '<br>' + (i + 1) + '. ' + esc(s.title || '') + '</div>' +
+          '<div class="url">' + esc(url) + '</div></div>';
+      });
+      html += '</div>';
+    });
+    document.getElementById('qrBody').innerHTML = html;
+  }
+
+  /* ---------- glue ---------- */
+  function writeRaw() { document.getElementById('json').value = JSON.stringify(DATA, null, 2); }
+  function readRaw() {
+    var m = document.getElementById('rawMsg');
+    try {
+      DATA = JSON.parse(document.getElementById('json').value);
+      m.textContent = 'OK'; m.className = 'msg ok';
+      renderAll();
+    } catch (e) { m.textContent = 'Hibás JSON: ' + e.message; m.className = 'msg bad'; }
+  }
+  function touched() {
+    var m = document.getElementById('saveMsg');
+    m.textContent = 'Nem mentett módosítás – ne felejtsd a „Letöltés config.js”-t.';
+    m.className = 'msg bad';
+    writeRaw();
+  }
+  function renderLight() { writeRaw(); renderOverview(); renderQR(); }
+  function renderAll() { writeRaw(); renderEditor(); renderOverview(); renderQR(); }
+
   function downloadConfig() {
-    if (!syncFromTextarea()) return;
     var body = '/* Gólyanap – kultúra nap: MINDEN tartalom. Generálva a DÖK admin oldalon. */\n' +
       'window.GN_CONFIG = ' + JSON.stringify(DATA, null, 2) + ';\n';
-    var blob = new Blob([body], { type: 'text/javascript' });
     var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
+    a.href = URL.createObjectURL(new Blob([body], { type: 'text/javascript' }));
     a.download = 'config.js';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    document.body.appendChild(a); a.click(); a.remove();
+    var m = document.getElementById('saveMsg');
+    m.textContent = 'Letöltve. Töltsd fel a repóba: config.js → Edit → beilleszted → Commit.';
+    m.className = 'msg ok';
   }
 
-  function renderAll() {
-    renderOverview();
-    renderQR();
-    renderCoords();
-  }
-
-  document.getElementById('baseUrl').addEventListener('change', renderQR);
-  writeTextarea();
+  document.getElementById('baseUrl').addEventListener('input', renderQR);
   renderAll();
   </script>
 </body>
