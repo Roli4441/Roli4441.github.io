@@ -34,6 +34,15 @@
     }
     button.sec { background: #fff; color: #7a1f2b; border: 1px solid #7a1f2b; }
     button.tiny { padding: 4px 10px; font-size: 13px; }
+    a.sec-link { color: #7a1f2b; font-weight: 650; font-size: 14px; }
+    .banner {
+      border: 1px solid #c9a227; background: #fdf6e3; border-radius: 8px;
+      padding: 10px 12px; margin-bottom: 12px;
+    }
+    .banner button { margin-left: 8px; }
+    details { font-size: 13px; margin-top: 6px; }
+    details ol { margin: 6px 0; padding-left: 20px; }
+    details code { font-size: 12px; }
     .msg { margin-left: 10px; font-weight: 650; }
     .msg.ok { color: #24671c; }
     .msg.bad { color: #a11; }
@@ -62,6 +71,8 @@
   <h1>Gólyanap – DÖK admin</h1>
   <p class="muted">Titkos oldal. Nincs jelszó – ne oszd meg a linket.</p>
 
+  <div id="draftBanner" class="banner noprint" hidden></div>
+
   <div class="row2 noprint">
     <label>Alap-URL a QR-kódokhoz:
       <input type="text" id="baseUrl" value="https://roli4441.me" style="width:auto; min-width:240px;">
@@ -71,13 +82,37 @@
 
   <section id="editor">
     <h2>Szerkesztő</h2>
-    <p class="muted">A módosítások azonnal frissítik a lenti nyers JSON-t, az áttekintőt és a QR-lapot.
-      Ha kész, görgess le és <strong>„Letöltés config.js”</strong>, majd töltsd fel a repóba.</p>
-    <div class="row2">
-      <button onclick="downloadConfig()">Letöltés config.js</button>
+    <p class="muted">A módosítások azonnal frissítik a lenti nyers JSON-t, az áttekintőt és a QR-lapot,
+      és automatikusan mentődnek piszkozatként ebbe a böngészőbe. Az <strong>éles</strong> mentéshez
+      lásd lent a „Mentés élesbe” dobozt.</p>
+    <div id="editorBody"></div>
+  </section>
+
+  <section id="save" class="noprint">
+    <h2>Mentés élesbe</h2>
+    <p class="muted">Egy kattintással a repóba írja a <code>config.js</code>-t (a <code>main</code> ágra),
+      ~1 perc múlva él a <code>roli4441.me</code>-n. Ehhez egy GitHub tokened kell – <strong>csak neked</strong>,
+      és csak ebben a böngészőben tárolódik. Ne nyisd meg ezt az oldalt közös/idegen gépen.</p>
+    <details>
+      <summary>Hogyan csinálj tokent (egyszer, ~1 perc)</summary>
+      <ol>
+        <li>GitHub → Settings → Developer settings → <strong>Fine-grained tokens</strong> → Generate new token</li>
+        <li>Resource owner: <code>Roli4441</code>; Repository access: Only select repositories → <code>Roli4441.github.io</code></li>
+        <li>Permissions → Repository permissions → <strong>Contents: Read and write</strong></li>
+        <li>Expiration: állítsd rövidre (pl. 7 nap). Generate → másold ki a tokent.</li>
+      </ol>
+    </details>
+    <div class="row2" style="margin-top:10px;">
+      <input type="password" id="ghToken" placeholder="github_pat_..." autocomplete="off" style="min-width:280px;">
+      <button class="sec tiny" onclick="setToken()">Token megjegyzése</button>
+      <button class="sec tiny" onclick="clearToken()">Token törlése</button>
+    </div>
+    <div class="row2" style="margin-top:10px;">
+      <button onclick="ghSave()">💾 Mentés a GitHubra (élesbe)</button>
+      <button class="sec" onclick="downloadConfig()">Letöltés config.js</button>
+      <a class="sec-link" href="https://github.com/Roli4441/Roli4441.github.io/edit/main/config.js" target="_blank" rel="noopener">GitHub webes szerkesztő ↗</a>
       <span id="saveMsg" class="msg"></span>
     </div>
-    <div id="editorBody"></div>
   </section>
 
   <section id="overview">
@@ -109,6 +144,8 @@
   'use strict';
   var parseCoords = window.GNCoords.parseCoords;
   var DATA = JSON.parse(JSON.stringify(window.GN_CONFIG));
+  var REPO = 'Roli4441/Roli4441.github.io', FILE = 'config.js', BRANCH = 'main';
+  var DRAFT_KEY = 'gn_admin_draft', TOKEN_KEY = 'gn_gh_token';
   var TYPES = [['text', 'Szöveg'], ['single', 'Feleletválasztós (1 jó)'], ['multi', 'Checkbox (több jó)'], ['map', 'Térkép-koordináta']];
 
   function esc(s) {
@@ -308,27 +345,126 @@
   }
   function touched() {
     var m = document.getElementById('saveMsg');
-    m.textContent = 'Nem mentett módosítás – ne felejtsd a „Letöltés config.js”-t.';
+    m.textContent = 'Nem mentett módosítás (piszkozat elmentve a böngészőbe).';
     m.className = 'msg bad';
     writeRaw();
+    saveDraft();
   }
   function renderLight() { writeRaw(); renderOverview(); renderQR(); }
   function renderAll() { writeRaw(); renderEditor(); renderOverview(); renderQR(); }
 
-  function downloadConfig() {
-    var body = '/* Gólyanap – kultúra nap: MINDEN tartalom. Generálva a DÖK admin oldalon. */\n' +
+  function configBody() {
+    return '/* Gólyanap – kultúra nap: MINDEN tartalom. Generálva a DÖK admin oldalon. */\n' +
       'window.GN_CONFIG = ' + JSON.stringify(DATA, null, 2) + ';\n';
+  }
+  function downloadConfig() {
     var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([body], { type: 'text/javascript' }));
+    a.href = URL.createObjectURL(new Blob([configBody()], { type: 'text/javascript' }));
     a.download = 'config.js';
     document.body.appendChild(a); a.click(); a.remove();
-    var m = document.getElementById('saveMsg');
-    m.textContent = 'Letöltve. Töltsd fel a repóba: config.js → Edit → beilleszted → Commit.';
-    m.className = 'msg ok';
+    setMsg('Letöltve. Töltsd fel a repóba: config.js → Edit → beilleszted → Commit.', 'ok');
   }
 
+  /* ---------- draft (this browser) ---------- */
+  function saveDraft() {
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ t: Date.now(), data: DATA })); } catch (e) {}
+  }
+  function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+  function showDraftBanner() {
+    var raw; try { raw = localStorage.getItem(DRAFT_KEY); } catch (e) { return; }
+    if (!raw) return;
+    var d; try { d = JSON.parse(raw); } catch (e) { return; }
+    var when = new Date(d.t || Date.now()).toLocaleString('hu-HU');
+    var b = document.getElementById('draftBanner');
+    b.textContent = 'Van egy piszkozatod ebben a böngészőben (' + when + '). ';
+    var load = document.createElement('button'); load.className = 'sec tiny'; load.textContent = 'Piszkozat betöltése';
+    load.onclick = function () { DATA = d.data; renderAll(); b.hidden = true; setMsg('Piszkozat betöltve.', 'ok'); };
+    var drop = document.createElement('button'); drop.className = 'sec tiny'; drop.textContent = 'Eldobás';
+    drop.onclick = function () { clearDraft(); b.hidden = true; };
+    b.appendChild(load); b.appendChild(drop);
+    b.hidden = false;
+  }
+
+  /* ---------- token ---------- */
+  function getToken() {
+    var el = document.getElementById('ghToken');
+    if (el && el.value.trim()) return el.value.trim();
+    try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; }
+  }
+  function setToken() {
+    var el = document.getElementById('ghToken');
+    try { localStorage.setItem(TOKEN_KEY, el.value.trim()); } catch (e) {}
+    setMsg('Token elmentve ebbe a böngészőbe.', 'ok');
+  }
+  function clearToken() {
+    try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    var el = document.getElementById('ghToken'); if (el) el.value = '';
+    setMsg('Token törölve.', 'ok');
+  }
+
+  function setMsg(text, kind) {
+    var m = document.getElementById('saveMsg');
+    m.textContent = text;
+    m.className = 'msg ' + (kind || '');
+  }
+  function b64(str) { return btoa(unescape(encodeURIComponent(str))); }
+
+  /* ---------- GitHub save ---------- */
+  function ghHeaders(token) {
+    return { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+  }
+  function ghGetSha(token) {
+    return fetch('https://api.github.com/repos/' + REPO + '/contents/' + FILE + '?ref=' + BRANCH, { headers: ghHeaders(token) })
+      .then(function (r) {
+        if (r.status === 404) return null;
+        if (!r.ok) return r.json().then(function (j) {
+          var hint = r.status === 401 ? ' (érvénytelen/lejárt token)'
+            : r.status === 403 ? ' (nincs jogosultság vagy rate limit)' : '';
+          throw new Error('Token ellenőrzés: ' + r.status + hint + ' ' + (j.message || ''));
+        });
+        return r.json().then(function (j) { return j.sha; });
+      });
+  }
+  function ghPut(token, sha) {
+    var payload = { message: 'config.js frissítés (admin)', content: b64(configBody()), branch: BRANCH };
+    if (sha) payload.sha = sha;
+    return fetch('https://api.github.com/repos/' + REPO + '/contents/' + FILE, {
+      method: 'PUT', headers: ghHeaders(token), body: JSON.stringify(payload)
+    });
+  }
+  function ghSave() {
+    var token = getToken();
+    if (!token) { setMsg('Nincs token. Illeszd be fent, majd „Token megjegyzése”.', 'bad'); return; }
+    setMsg('Mentés…', '');
+    var doPut = function (retry) {
+      return ghGetSha(token).then(function (sha) {
+        return ghPut(token, sha).then(function (r) {
+          if (r.ok) return r.json().then(function (j) {
+            clearDraft();
+            var url = j && j.commit && j.commit.html_url;
+            var m = document.getElementById('saveMsg');
+            m.className = 'msg ok';
+            m.textContent = 'Mentve élesbe. ~1 perc múlva frissül a roli4441.me. ';
+            if (url) { var a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'commit ↗'; m.appendChild(a); }
+          });
+          if (r.status === 409 && !retry) return doPut(true);
+          return r.json().then(function (j) {
+            var hint = r.status === 401 ? ' (érvénytelen/lejárt token)'
+              : r.status === 403 ? ' (nincs jogosultság vagy rate limit)'
+              : r.status === 404 ? ' (a token nem éri el a repót – Contents: write kell)' : '';
+            throw new Error('Mentés: ' + r.status + hint + ' ' + (j.message || ''));
+          });
+        });
+      });
+    };
+    doPut(false).catch(function (e) { setMsg((e && e.message) || String(e), 'bad'); });
+  }
+  window.setToken = setToken; window.clearToken = clearToken; window.ghSave = ghSave;
+
   document.getElementById('baseUrl').addEventListener('input', renderQR);
+  try { var tk = localStorage.getItem(TOKEN_KEY); if (tk) document.getElementById('ghToken').value = tk; } catch (e) {}
   renderAll();
+  showDraftBanner();
   </script>
 </body>
 </html>
