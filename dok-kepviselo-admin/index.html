@@ -250,7 +250,7 @@
       var prow = el('div', 'row2'); prow.appendChild(paste); prow.appendChild(pbtn); prow.appendChild(pmsg);
       sd.appendChild(fld('Koordináta beolvasása', prow));
       sd.appendChild(el('div', 'muted', 'Legpontosabb: Google Maps-ben hosszan nyomd a pontot, majd másold a felugró tizedes koordinátát (pl. 47.1234567, 18.7654321), vagy a teljes Maps-linket. A DMS (47°…\'…") csak ~3 m pontos.'));
-      sd.appendChild(fld('Mit/hol keressenek a helyszínen (map.text)', textInput(step.map.text, function (v) { step.map.text = v; touched(); renderLight(); })));
+      sd.appendChild(fld('Mit/hol keressenek a helyszínen (nem kötelező)', textInput(step.map.text, function (v) { step.map.text = v; touched(); renderLight(); })));
       var mif = document.createElement('iframe'); mif.className = 'mapmini'; mif.loading = 'lazy';
       mif.src = osmEmbed(step.map.lat, step.map.lng);
       sd.appendChild(mif);
@@ -294,7 +294,10 @@
       sd.appendChild(box);
     }
 
-    sd.appendChild(fld('Következő nyom (helyes megoldás után jelenik meg)', textArea(step.reveal, function (v) { step.reveal = v; touched(); renderLight(); }, 3)));
+    var revLabel = step.type === 'map'
+      ? 'Következő nyom (nem kötelező – üresen nem jelenik meg semmi)'
+      : 'Következő nyom (helyes megoldás után jelenik meg; nem kötelező)';
+    sd.appendChild(fld(revLabel, textArea(step.reveal, function (v) { step.reveal = v; touched(); renderLight(); }, 3)));
     return sd;
   }
 

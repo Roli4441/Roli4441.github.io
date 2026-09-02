@@ -47,10 +47,16 @@
     try { localStorage.setItem(unlockedKey(routeId, idx), '1'); } catch (e) {}
   }
 
+  function hasReveal(step) {
+    return !!(step && step.reveal && String(step.reveal).trim());
+  }
+
   function revealPanel(step, isLast) {
+    var txt = (step.reveal || '').trim();
     var box = el('div', 'reveal');
-    box.appendChild(el('h2', null, isLast ? 'Célegyenes' : 'Következő nyom'));
-    paragraphs(box, step.reveal);
+    box.appendChild(el('h2', null, isLast ? 'Célegyenes' : (txt ? 'Következő nyom' : 'Helyes!')));
+    if (txt) paragraphs(box, txt);
+    else box.appendChild(el('p', null, isLast ? 'Készen vagytok!' : 'Mehettek tovább.'));
     return box;
   }
 
@@ -81,7 +87,7 @@
       var bt = el('div', 'body-text');
       paragraphs(bt, step.body);
       card.appendChild(bt);
-      if (!unlocked) {
+      if (!unlocked && hasReveal(step)) {
         var tbtn = el('button', null, 'Tovább');
         tbtn.addEventListener('click', doUnlock);
         card.appendChild(tbtn);
@@ -119,13 +125,8 @@
       card.appendChild(aLink);
 
       card.appendChild(el('div', 'coord', lat + ', ' + lng));
-      if (step.map && step.map.text) {
+      if (step.map && step.map.text && String(step.map.text).trim()) {
         card.appendChild(el('p', 'hint', step.map.text));
-      }
-      if (!unlocked) {
-        var mbtn = el('button', null, 'Megvan – tovább');
-        mbtn.addEventListener('click', doUnlock);
-        card.appendChild(mbtn);
       }
 
     } else if (step.type === 'single' || step.type === 'multi') {
@@ -176,7 +177,9 @@
       return;
     }
 
-    if (unlocked) {
+    if (step.type === 'map') {
+      if (hasReveal(step)) app.appendChild(revealPanel(step, isLast));
+    } else if (unlocked && !(step.type === 'text' && !hasReveal(step))) {
       app.appendChild(revealPanel(step, isLast));
     }
   }
