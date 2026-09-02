@@ -4,16 +4,16 @@ window.GN_CONFIG = {
   "routes": [
     {
       "id": "9ab-1",
-      "name": "1.csapat",
+      "name": "DÖK Gólyahét - Kultúra nap",
       "steps": [
         {
           "type": "map",
-          "title": "a",
-          "body": "Ügyesek voltatok – kiraktátok a kirakóst, és megtaláltátok Páduai Szent Antal, a szegények védőszentjének szobrát a templomban.\nMost irány az iskola kör: az alábbi ponton egy boríték van elrejtve.",
+          "title": "Páduai Szent Antal",
+          "body": "Ügyesek voltatok – kiraktátok a kirakóst, és megtaláltátok Páduai Szent Antal, a szegények védőszentjének szobrát a templomban.\nA következő feladatban, keressétek meg a térképen jelzett pontot, ahol megtaláljátok a következő nyomot.",
           "map": {
-            "lat": 47,
-            "lng": 19,
-            "text": "TODO: írd le, pontosan hova van rejtve a boríték (pl. »a nagy tölgy tövében, a pad mögött«)."
+            "lat": 47.4632778,
+            "lng": 18.9621389,
+            "text": ""
           },
           "reveal": "A megtalált borítékban a büféről szóló plakát lesz – irány a büfé!"
         }
@@ -33,7 +33,7 @@ window.GN_CONFIG = {
     },
     {
       "id": "---",
-      "name": "-",
+      "name": "3-",
       "steps": [
         {
           "type": "text",
