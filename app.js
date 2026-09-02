@@ -95,11 +95,28 @@
       var lat = step.map ? step.map.lat : 0;
       var lng = step.map ? step.map.lng : 0;
       var q = encodeURIComponent(lat + ',' + lng);
-      var link = el('a', 'maplink', 'Megnyitás Google Maps-ben');
-      link.href = 'https://www.google.com/maps/search/?api=1&query=' + q;
-      link.target = '_blank';
-      link.rel = 'noopener';
-      card.appendChild(link);
+
+      var frame = document.createElement('iframe');
+      frame.className = 'mapframe';
+      frame.loading = 'lazy';
+      frame.referrerPolicy = 'no-referrer';
+      var d = 0.0016;
+      frame.src = 'https://www.openstreetmap.org/export/embed.html?bbox=' +
+        (lng - d) + ',' + (lat - d) + ',' + (lng + d) + ',' + (lat + d) +
+        '&layer=mapnik&marker=' + lat + ',' + lng;
+      card.appendChild(frame);
+
+      var gLink = el('a', 'maplink', 'Megnyitás Google Maps-ben');
+      gLink.href = 'https://www.google.com/maps/search/?api=1&query=' + q;
+      gLink.target = '_blank';
+      gLink.rel = 'noopener';
+      card.appendChild(gLink);
+
+      var aLink = el('a', 'maplink secondary', 'Megnyitás Apple Térképen');
+      aLink.href = 'https://maps.apple.com/?ll=' + q + '&q=' + q;
+      aLink.target = '_blank';
+      aLink.rel = 'noopener';
+      card.appendChild(aLink);
 
       card.appendChild(el('div', 'coord', lat + ', ' + lng));
       if (step.map && step.map.text) {

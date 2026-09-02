@@ -212,6 +212,7 @@
       });
       var prow = el('div', 'row2'); prow.appendChild(paste); prow.appendChild(pbtn); prow.appendChild(pmsg);
       sd.appendChild(fld('Koordináta beolvasása', prow));
+      sd.appendChild(el('div', 'muted', 'Legpontosabb: Google Maps-ben hosszan nyomd a pontot, majd másold a felugró tizedes koordinátát (pl. 47.1234567, 18.7654321), vagy a teljes Maps-linket. A DMS (47°…\'…") csak ~3 m pontos.'));
       sd.appendChild(fld('Mit/hol keressenek a helyszínen (map.text)', textInput(step.map.text, function (v) { step.map.text = v; touched(); renderLight(); })));
       var mif = document.createElement('iframe'); mif.className = 'mapmini'; mif.loading = 'lazy';
       mif.src = osmEmbed(step.map.lat, step.map.lng);

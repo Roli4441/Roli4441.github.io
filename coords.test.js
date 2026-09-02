@@ -65,6 +65,18 @@ test('?q=lat,lng query form', () => {
   near(c.lng, 19.0402);
 });
 
+test('decimal input keeps 7 places (do not lose precision)', () => {
+  const c = parseCoords('47.1234567, 18.7654321');
+  assert.strictEqual(c.lat, 47.1234567);
+  assert.strictEqual(c.lng, 18.7654321);
+});
+
+test('!3d..!4d.. from a URL keeps 7 places', () => {
+  const c = parseCoords('/data=!3d47.1234567!4d18.7654321');
+  assert.strictEqual(c.lat, 47.1234567);
+  assert.strictEqual(c.lng, 18.7654321);
+});
+
 test('unrecognised input returns null', () => {
   assert.strictEqual(parseCoords('nem koordináta'), null);
   assert.strictEqual(parseCoords(''), null);
