@@ -294,10 +294,13 @@
       sd.appendChild(box);
     }
 
-    var revLabel = step.type === 'map'
-      ? 'Következő nyom (nem kötelező – üresen nem jelenik meg semmi)'
-      : 'Következő nyom (helyes megoldás után jelenik meg; nem kötelező)';
-    sd.appendChild(fld(revLabel, textArea(step.reveal, function (v) { step.reveal = v; touched(); renderLight(); }, 3)));
+    if (step.type === 'map') {
+      // A map csak a térképet mutatja; a "következő nyom" egy IRL tárgy a helyszínen.
+      sd.appendChild(el('div', 'muted', 'A résztvevő csak a térképet és a koordinátát látja. A következő nyomot a helyszínen kell megtalálniuk.'));
+    } else {
+      sd.appendChild(fld('Következő nyom (helyes megoldás után jelenik meg; nem kötelező)',
+        textArea(step.reveal, function (v) { step.reveal = v; touched(); renderLight(); }, 3)));
+    }
     return sd;
   }
 
@@ -314,7 +317,7 @@
       (r.steps || []).forEach(function (s, i) {
         rows += '<tr><td>' + esc(r.name) + '</td><td>' + (i + 1) + '. ' + esc(s.title || '') + '</td>' +
           '<td>' + esc(s.type) + '</td><td>' + esc(s.question || s.body || '') + '</td>' +
-          '<td>' + esc(answerText(s)) + '</td><td>' + esc(s.reveal || '') + '</td></tr>';
+          '<td>' + esc(answerText(s)) + '</td><td>' + esc(s.type === 'map' ? '(IRL a helyszínen)' : (s.reveal || '')) + '</td></tr>';
       });
     });
     document.getElementById('overviewBody').innerHTML =

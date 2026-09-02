@@ -177,9 +177,9 @@
       return;
     }
 
-    if (step.type === 'map') {
-      if (hasReveal(step)) app.appendChild(revealPanel(step, isLast));
-    } else if (unlocked && !(step.type === 'text' && !hasReveal(step))) {
+    // map steps show only the map – no "következő nyom"; the clue is a real
+    // object they have to find at the location.
+    if (step.type !== 'map' && unlocked && !(step.type === 'text' && !hasReveal(step))) {
       app.appendChild(revealPanel(step, isLast));
     }
   }
