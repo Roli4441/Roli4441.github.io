@@ -1,26 +1,9 @@
-/*
- * Gólyanap – kultúra nap: MINDEN tartalom itt van.
- *
- * Szerkesztés: írd át a szövegeket, majd commitold ezt a fájlt (GitHub webes
- * felületén: config.js -> Edit -> Commit). A /dok-kepviselo-admin oldalon
- * szerkesztő + koordináta-térkép + letöltés is van.
- *
- * Egy lépés (step) mezői:
- *   type    : "text" | "single" | "multi" | "map"
- *   title   : az állomás neve (fejléc)
- *   body    : fő szöveg (text és map típusnál). Új bekezdés: \n
- *   question, options (tömb), correct (helyes indexek tömbje)  -> single / multi
- *   map     : { lat, lng, text }  -> map típusnál
- *   reveal  : a következő nyom, helyes megoldás után jelenik meg
- *
- * A QR-kódok az útvonal id-jét és a lépés sorszámát kódolják:
- *   https://roli4441.me/#/cs1/0   (1. csapat, első állomás)
- */
+/* Gólyanap – kultúra nap: MINDEN tartalom. Generálva a DÖK admin oldalon. */
 window.GN_CONFIG = {
   "title": "Gólyanap – kultúra nap",
   "routes": [
     {
-      "id": "cs1",
+      "id": "9ab-1",
       "name": "1. csapat",
       "steps": [
         {
@@ -28,8 +11,8 @@ window.GN_CONFIG = {
           "title": "Templom",
           "body": "Ügyesek voltatok – kiraktátok a kirakóst, és megtaláltátok Páduai Szent Antal, a szegények védőszentjének szobrát a templomban.\nMost irány az iskola kör: az alábbi ponton egy boríték van elrejtve.",
           "map": {
-            "lat": 47.0,
-            "lng": 19.0,
+            "lat": 47,
+            "lng": 19,
             "text": "TODO: írd le, pontosan hova van rejtve a boríték (pl. »a nagy tölgy tövében, a pad mögött«)."
           },
           "reveal": "A megtalált borítékban a büféről szóló plakát lesz – irány a büfé!"
@@ -38,8 +21,15 @@ window.GN_CONFIG = {
           "type": "single",
           "title": "Büfé",
           "question": "Fejtsétek meg a keresztrejtvényt! Mi a megfejtés (ez a következő helyszín)?",
-          "options": ["Kápolna", "Könyvtár", "Templom", "Tornaterem"],
-          "correct": [0],
+          "options": [
+            "Kápolna",
+            "Könyvtár",
+            "Templom",
+            "Tornaterem"
+          ],
+          "correct": [
+            0
+          ],
           "reveal": "Helyes! Irány a Kápolna!"
         },
         {
@@ -65,8 +55,8 @@ window.GN_CONFIG = {
           "title": "Templom",
           "body": "TODO: melyik szent kirakósa / szobra vezet a kódhoz?\nMost irány az iskola kör: az alábbi ponton egy boríték van elrejtve.",
           "map": {
-            "lat": 47.0,
-            "lng": 19.0,
+            "lat": 47,
+            "lng": 19,
             "text": "TODO: hova van rejtve a boríték?"
           },
           "reveal": "A megtalált borítékban a következő nyom – irány a büfé!"
@@ -75,8 +65,15 @@ window.GN_CONFIG = {
           "type": "single",
           "title": "Büfé",
           "question": "Fejtsétek meg a keresztrejtvényt! Mi a megfejtés (ez a következő helyszín)?",
-          "options": ["Kápolna", "Könyvtár", "Templom", "Tornaterem"],
-          "correct": [0],
+          "options": [
+            "Kápolna",
+            "Könyvtár",
+            "Templom",
+            "Tornaterem"
+          ],
+          "correct": [
+            0
+          ],
           "reveal": "Helyes! Irány a Kápolna!"
         },
         {
@@ -102,8 +99,8 @@ window.GN_CONFIG = {
           "title": "Templom",
           "body": "TODO: melyik szent kirakósa / szobra vezet a kódhoz?\nMost irány az iskola kör: az alábbi ponton egy boríték van elrejtve.",
           "map": {
-            "lat": 47.0,
-            "lng": 19.0,
+            "lat": 47,
+            "lng": 19,
             "text": "TODO: hova van rejtve a boríték?"
           },
           "reveal": "A megtalált borítékban a következő nyom – irány a büfé!"
@@ -112,8 +109,15 @@ window.GN_CONFIG = {
           "type": "single",
           "title": "Büfé",
           "question": "Fejtsétek meg a keresztrejtvényt! Mi a megfejtés (ez a következő helyszín)?",
-          "options": ["Kápolna", "Könyvtár", "Templom", "Tornaterem"],
-          "correct": [0],
+          "options": [
+            "Kápolna",
+            "Könyvtár",
+            "Templom",
+            "Tornaterem"
+          ],
+          "correct": [
+            0
+          ],
           "reveal": "Helyes! Irány a Kápolna!"
         },
         {
@@ -139,8 +143,8 @@ window.GN_CONFIG = {
           "title": "Templom",
           "body": "TODO: melyik szent kirakósa / szobra vezet a kódhoz?\nMost irány az iskola kör: az alábbi ponton egy boríték van elrejtve.",
           "map": {
-            "lat": 47.0,
-            "lng": 19.0,
+            "lat": 47,
+            "lng": 19,
             "text": "TODO: hova van rejtve a boríték?"
           },
           "reveal": "A megtalált borítékban a következő nyom – irány a büfé!"
@@ -149,8 +153,15 @@ window.GN_CONFIG = {
           "type": "single",
           "title": "Büfé",
           "question": "Fejtsétek meg a keresztrejtvényt! Mi a megfejtés (ez a következő helyszín)?",
-          "options": ["Kápolna", "Könyvtár", "Templom", "Tornaterem"],
-          "correct": [0],
+          "options": [
+            "Kápolna",
+            "Könyvtár",
+            "Templom",
+            "Tornaterem"
+          ],
+          "correct": [
+            0
+          ],
           "reveal": "Helyes! Irány a Kápolna!"
         },
         {
