@@ -33,7 +33,7 @@ window.GN_CONFIG = {
     },
     {
       "id": "---",
-      "name": "3-",
+      "name": "-",
       "steps": [
         {
           "type": "text",
