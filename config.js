@@ -20,26 +20,26 @@ window.GN_CONFIG = {
       ]
     },
     {
-      "id": "9ab-2",
-      "name": "2. csapat",
+      "id": "2-",
+      "name": "-",
       "steps": [
         {
           "type": "text",
-          "title": "Könyvespolc",
-          "body": "Megtaláltátok a helyes könyvet (Garfield)? Lapozzátok fel!",
-          "reveal": "Igazából irány az udvar – készen vagytok!\nA záró idézetetek: „TODO: ZÁRÓ IDÉZET IDE”\nMondjátok el az udvaron, úgy áll meg az időtök."
+          "title": "-",
+          "body": "-",
+          "reveal": "-"
         }
       ]
     },
     {
-      "id": "9ab-3",
-      "name": "3. csapat",
+      "id": "---",
+      "name": "3-",
       "steps": [
         {
-          "type": "map",
-          "title": "Könyvespolc",
-          "body": "Megtaláltátok a helyes könyvet (Gerald Durrell: Családom és egyéb állatfajták)? Lapozzátok fel!",
-          "reveal": "Igazából irány az udvar – készen vagytok!\nA záró idézetetek: „TODO: ZÁRÓ IDÉZET IDE”\nMondjátok el az udvaron, úgy áll meg az időtök.",
+          "type": "text",
+          "title": "-",
+          "body": "-",
+          "reveal": "-",
           "map": {
             "lat": 47,
             "lng": 19,
@@ -49,14 +49,14 @@ window.GN_CONFIG = {
       ]
     },
     {
-      "id": "9ab-4",
-      "name": "4. csapat",
+      "id": "4-",
+      "name": "-",
       "steps": [
         {
-          "type": "map",
-          "title": "Könyvespolc",
-          "body": "Megtaláltátok a helyes könyvet (Fekete István: Tüskevár)? Lapozzátok fel!",
-          "reveal": "Igazából irány az udvar – készen vagytok!\nA záró idézetetek: „TODO: ZÁRÓ IDÉZET IDE”\nMondjátok el az udvaron, úgy áll meg az időtök.",
+          "type": "text",
+          "title": "-",
+          "body": "-",
+          "reveal": "-",
           "map": {
             "lat": 47,
             "lng": 19,
