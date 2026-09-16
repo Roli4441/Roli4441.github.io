@@ -3,16 +3,208 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>Gólyanap – állomás</title>
+  <title>Eszköztár</title>
+  <meta name="description" content="Kliensoldali eszközök gépparkkezelő telepítők naplóihoz, konfigjaihoz és flotta-audithoz. Minden a böngészőben fut, semmi nem kerül szerverre.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main id="app" class="wrap">
-    <p class="loading">Betöltés…</p>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <span class="logo">Eszköztár</span>
+      <p class="tagline">Minden helyben fut a böngésződben – semmi nem kerül szerverre.</p>
+    </div>
+  </header>
+
+  <nav class="tabbar wrap" role="tablist" aria-label="Eszközök">
+    <button class="tab" data-tab="log" role="tab" aria-selected="true">Napló nézegető</button>
+    <button class="tab" data-tab="timeline" role="tab" aria-selected="false">Telemetria idővonal</button>
+    <button class="tab" data-tab="calc" role="tab" aria-selected="false">IP/hostname számoló</button>
+    <button class="tab" data-tab="stages" role="tab" aria-selected="false">Stage-referencia</button>
+    <button class="tab" data-tab="lint" role="tab" aria-selected="false">settings.json ellenőrző</button>
+    <button class="tab" data-tab="fleet" role="tab" aria-selected="false">Flotta-audit CSV</button>
+    <button class="tab" data-tab="entry" role="tab" aria-selected="false">mac_ip_map generátor</button>
+  </nav>
+
+  <main class="wrap">
+
+    <!-- 1. Log viewer -->
+    <section id="tab-log" class="panel" data-panel="log">
+      <h2>Telepítési napló nézegető</h2>
+      <p class="section-lead">
+        Illeszd be vagy dobd rá a <code>timestamp [SZINT] üzenet</code> formátumú log fájlt.
+        Szűrhető, kereshető, szín szerint jelölt nézetet kapsz.
+      </p>
+      <div class="dropzone" id="log-drop">
+        <p>Húzd ide a <code>.log</code> fájlt, vagy illeszd be a szöveget alább.</p>
+        <input type="file" id="log-file" accept=".log,.txt" hidden>
+        <button type="button" class="btn secondary" id="log-pick">Fájl kiválasztása</button>
+      </div>
+      <textarea id="log-input" class="input-area" rows="6" placeholder="2026-06-14 15:30:45,123 [INFO] Logging indítva...&#10;2026-06-14 15:30:48,789 [ERROR] Statikus IP beállítás sikertelen..."></textarea>
+
+      <div class="toolrow">
+        <input type="search" id="log-search" class="text-input" placeholder="Keresés az üzenetekben…">
+        <div class="chips" id="log-level-filters"></div>
+        <span class="counts" id="log-counts"></span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="log-table">
+          <thead><tr><th>Idő</th><th>Szint</th><th>Üzenet</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint" id="log-empty">Nincs még beillesztett napló.</p>
+    </section>
+
+    <!-- 2. Telemetria idővonal -->
+    <section id="tab-timeline" class="panel" data-panel="timeline" hidden>
+      <h2>Telemetria idővonal</h2>
+      <p class="section-lead">
+        Illessz be <code>log_event</code>-szerű bejegyzéseket JSON tömbként
+        (<code>machine, phase, stage, status, message, timestamp</code> mezőkkel) –
+        fázisonként csoportosított állapot-idővonalat kapsz, offline.
+      </p>
+      <textarea id="tl-input" class="input-area" rows="8" placeholder='[
+  {"machine":"T14E5","phase":2,"stage":"choco","status":"running","timestamp":"2026-06-14T09:35:00"},
+  {"machine":"T14E5","phase":2,"stage":"choco","status":"ok","timestamp":"2026-06-14T09:36:12"},
+  {"machine":"T14E5","phase":2,"stage":"domain","status":"error","message":"domain not found","timestamp":"2026-06-14T09:40:00"}
+]'></textarea>
+      <div class="toolrow">
+        <button type="button" class="btn" id="tl-render">Idővonal megjelenítése</button>
+      </div>
+      <div id="tl-output"></div>
+    </section>
+
+    <!-- 3. IP/hostname calculator -->
+    <section id="tab-calc" class="panel" data-panel="calc" hidden>
+      <h2>IP/hostname számoló</h2>
+      <p class="section-lead">
+        A <code>before_install</code> kanonikus logikája alapján kiszámolja a várt
+        hostname-et és (PC/tanár gépnél) az IP-t.
+      </p>
+      <div class="form-grid">
+        <label>Típus
+          <select id="calc-type">
+            <option value="normal">Diák gép (normal)</option>
+            <option value="teacher">Tanár gép (teacher)</option>
+            <option value="laptop">Laptop</option>
+          </select>
+        </label>
+        <label id="calc-room-wrap">Terem szám
+          <input type="number" id="calc-room" min="0" value="14">
+        </label>
+        <label>Host szám
+          <input type="number" id="calc-host" min="1" value="5">
+        </label>
+        <label id="calc-offset-wrap">IP offset
+          <input type="number" id="calc-offset" min="0" value="10">
+        </label>
+        <label id="calc-brand-wrap">Márka (csak laptop)
+          <input type="text" id="calc-brand" placeholder="ASUS">
+        </label>
+      </div>
+      <button type="button" class="btn" id="calc-run">Számolás</button>
+      <div id="calc-output" class="result-box" hidden></div>
+    </section>
+
+    <!-- 4. Stage reference -->
+    <section id="tab-stages" class="panel" data-panel="stages" hidden>
+      <h2>Stage-referencia kereső</h2>
+      <p class="section-lead">Melyik fázisban fut, és fatális-e, ha hibázik.</p>
+      <input type="search" id="stage-search" class="text-input" placeholder="Keresés stage névre vagy leírásra…">
+      <div class="table-wrap">
+        <table class="data-table" id="stage-table">
+          <thead><tr><th>Stage</th><th>Fázis</th><th>Hiba esetén</th><th>Leírás</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. settings.json linter -->
+    <section id="tab-lint" class="panel" data-panel="lint" hidden>
+      <h2>settings.json ellenőrző</h2>
+      <p class="section-lead">
+        Illeszd be a konfigot – megnézi a hiányzó szekciókat, a titkosítatlanul
+        hagyott jelszó-mezőket és az ismeretlen kulcsokat. Semmi nem kerül elküldésre.
+      </p>
+      <textarea id="lint-input" class="input-area" rows="10" placeholder="{ &quot;domain&quot;: { ... }, &quot;apps&quot;: { ... }, ... }"></textarea>
+      <button type="button" class="btn" id="lint-run">Ellenőrzés</button>
+      <ul id="lint-output" class="findings"></ul>
+    </section>
+
+    <!-- 6. Fleet audit CSV -->
+    <section id="tab-fleet" class="panel" data-panel="fleet" hidden>
+      <h2>Flotta-audit CSV dashboard</h2>
+      <p class="section-lead">
+        Illeszd be vagy dobd rá az <code>audit_fleet.ps1</code> (vagy bármilyen más) CSV exportot –
+        rendezhető táblázatot és gyors összesítést kapsz.
+      </p>
+      <div class="dropzone" id="fleet-drop">
+        <p>Húzd ide a <code>.csv</code> fájlt, vagy illeszd be a szöveget alább.</p>
+        <input type="file" id="fleet-file" accept=".csv,.txt" hidden>
+        <button type="button" class="btn secondary" id="fleet-pick">Fájl kiválasztása</button>
+      </div>
+      <textarea id="fleet-input" class="input-area" rows="5" placeholder="Hostname,Room,MachineType,InstallerVersion,Phase1CompletedAt,Phase2CompletedAt,Phase3CompletedAt,Reachable"></textarea>
+      <div class="toolrow">
+        <input type="search" id="fleet-search" class="text-input" placeholder="Szűrés bármelyik oszlopban…">
+      </div>
+      <div id="fleet-summary" class="summary-row"></div>
+      <div class="table-wrap">
+        <table class="data-table" id="fleet-table">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint" id="fleet-empty">Nincs még beillesztett CSV.</p>
+    </section>
+
+    <!-- 7. mac_ip_map generator -->
+    <section id="tab-entry" class="panel" data-panel="entry" hidden>
+      <h2>mac_ip_map bejegyzés generátor</h2>
+      <p class="section-lead">Kitöltöd a mezőket, összeállítja a kész JSON bejegyzést – kevesebb kézi elgépelés.</p>
+      <div class="form-grid">
+        <label>Típus
+          <select id="entry-type">
+            <option value="normal">Diák gép (normal)</option>
+            <option value="teacher">Tanár gép (teacher)</option>
+            <option value="laptop">Laptop</option>
+          </select>
+        </label>
+        <label id="entry-room-wrap">Terem szám
+          <input type="number" id="entry-room" min="0" value="14">
+        </label>
+        <label>Host szám
+          <input type="number" id="entry-host" min="1" value="5">
+        </label>
+        <label id="entry-offset-wrap">IP offset
+          <input type="number" id="entry-offset" min="0" value="10">
+        </label>
+        <label id="entry-brand-wrap">Márka (csak laptop)
+          <input type="text" id="entry-brand" placeholder="ASUS">
+        </label>
+        <label>MAC-cím (opcionális)
+          <input type="text" id="entry-mac" placeholder="aa:bb:cc:dd:ee:05">
+        </label>
+      </div>
+      <div class="toolrow">
+        <button type="button" class="btn" id="entry-add">Hozzáadás a listához</button>
+        <button type="button" class="btn secondary" id="entry-clear">Lista ürítése</button>
+      </div>
+      <pre id="entry-output" class="quiz-code">{}</pre>
+      <div class="toolrow">
+        <button type="button" class="btn secondary" id="entry-copy">Másolás</button>
+        <button type="button" class="btn secondary" id="entry-download">Letöltés (.json)</button>
+      </div>
+    </section>
+
   </main>
-  <script src="check.js"></script>
-  <script src="config.js"></script>
-  <script src="app.js"></script>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Statikus oldal, szerver oldali feldolgozás nélkül. &copy; <span id="year"></span></p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
 </body>
 </html>
